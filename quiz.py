@@ -34,27 +34,53 @@ questions[0].check(
 
 # Question 1
 # Create a patient series containing the date of each patient's earliest diabetes diagnosis.
-questions[1].check(...)
+questions[1].check(
+    clinical_events
+     .where(clinical_events.snomedct_code.is_in(diabetes_codes))
+     .sort_by(clinical_events.date)
+     .first_for_patient()
+     .date
+)
 # If you need a hint for this, or any other, question, just uncomment (remove the #) from the following line:
 # questions[1].hint()
 
 # Question 2
 # Create a patient series containing the date of each patient's earliest structured education
 # programme referral. (Use the referral_code codelist.)
-questions[2].check(...)
+questions[2].check(
+    clinical_events
+     .where(clinical_events.snomedct_code.is_in(referral_codes))
+     .sort_by(clinical_events.date)
+     .first_for_patient()
+     .date
+)
 # questions[2].hint()
 
 # Question 3
 # Create a boolean patient series indicating whether the date of each patient's earliest diabetes
 # diagnosis was between 1st April 2023 and 31st March 2024. If the patient does not have a
 # diagnosis, the value for in this series should be False.
-questions[3].check(...)
+
+earliest_diabetes_diagnosis = clinical_events.where(clinical_events.snomedct_code.is_in(diabetes_codes)).sort_by(clinical_events.date).first_for_patient().date
+
+questions[3].check(
+    (earliest_diabetes_diagnosis > "2023-04-01") & (earliest_diabetes_diagnosis < "2024-03-31") & (earliest_diabetes_diagnosis.is_not_null())
+)
 # questions[3].hint()
 
 # Question 4
 # Create a patient series indicating the number of months between a patient's earliest diagnosis
 # and their earliest referral.
-questions[4].check(...)
+
+earliest_diabetes_diagnosis = clinical_events.where(clinical_events.snomedct_code.is_in(diabetes_codes)).sort_by(clinical_events.date).first_for_patient().date
+
+earliest_diabetes_referral = clinical_events.where(clinical_events.snomedct_code.is_in(referral_codes)).sort_by(clinical_events.date).first_for_patient().date
+
+diagnosis_to_referral = (earliest_diabetes_referral - earliest_diabetes_diagnosis)
+
+questions[4].check(
+    diagnosis_to_referral.months
+)
 # questions[4].hint()
 
 # Question 5
@@ -62,7 +88,21 @@ questions[4].check(...)
 # the first time in the year between 1st April 2023 and 31st March 2024, and who have a record of
 # being referred to a structured education programme within nine months after their diagnosis.
 
-questions[5].check(...)
+earliest_diabetes_diagnosis = clinical_events.where(clinical_events.snomedct_code.is_in(diabetes_codes)).sort_by(clinical_events.date).first_for_patient().date
+
+earliest_diabetes_referral = clinical_events.where(clinical_events.snomedct_code.is_in(referral_codes)).sort_by(clinical_events.date).first_for_patient().date
+
+diagnosis_to_referral = (earliest_diabetes_referral - earliest_diabetes_diagnosis)
+
+diagnosed_in_2023 = (earliest_diabetes_diagnosis > "2023-04-01") & (earliest_diabetes_diagnosis < "2024-03-31") & (earliest_diabetes_diagnosis.is_not_null())
+
+diagnosis_to_referral = (earliest_diabetes_referral - earliest_diabetes_diagnosis)
+
+diagnosis_to_referral = diagnosis_to_referral.months
+
+#show(diagnosed_in_2023 & (diagnosis_to_referral < 9))
+
+questions[5].check(diagnosed_in_2023 & (diagnosis_to_referral < 9))
 # questions[5].hint()
 
 # Question 6
